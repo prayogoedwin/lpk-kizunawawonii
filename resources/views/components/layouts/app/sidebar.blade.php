@@ -17,6 +17,23 @@
                                 <x-layouts.sidebar-link href="{{ route('admin.pages.index') }}" icon="fas-file"
                                     :active="request()->routeIs('admin.pages*')">Halaman</x-layouts.sidebar-link>
 
+                                <x-layouts.sidebar-two-level-link-parent title="Konten" icon="fas-folder"
+                                    :active="request()->routeIs('admin.slides*') || request()->routeIs('admin.programs*') || request()->routeIs('admin.alur*') || request()->routeIs('admin.partners*') || request()->routeIs('admin.posts*') || request()->routeIs('admin.galleries*') || request()->routeIs('admin.contact*')">
+                                    <x-layouts.sidebar-two-level-link href="{{ route('admin.slides.index') }}" icon="fas-images"
+                                        :active="request()->routeIs('admin.slides*')">Slider</x-layouts.sidebar-two-level-link>
+                                    <x-layouts.sidebar-two-level-link href="{{ route('admin.programs.index') }}" icon="fas-file"
+                                        :active="request()->routeIs('admin.programs*')">Program</x-layouts.sidebar-two-level-link>
+                                    <x-layouts.sidebar-two-level-link href="{{ route('admin.alur.index') }}" icon="fas-list"
+                                        :active="request()->routeIs('admin.alur*')">Alur</x-layouts.sidebar-two-level-link>
+                                    <x-layouts.sidebar-two-level-link href="{{ route('admin.partners.index') }}" icon="fas-building"
+                                        :active="request()->routeIs('admin.partners*')">Kampus mitra</x-layouts.sidebar-two-level-link>
+                                    <x-layouts.sidebar-two-level-link href="{{ route('admin.galleries.index') }}" icon="fas-image"
+                                        :active="request()->routeIs('admin.galleries*')">Galeri</x-layouts.sidebar-two-level-link>
+                                    <x-layouts.sidebar-two-level-link href="{{ route('admin.posts.index') }}" icon="fas-newspaper"
+                                        :active="request()->routeIs('admin.posts*')">Blog</x-layouts.sidebar-two-level-link>
+                                    <x-layouts.sidebar-two-level-link href="{{ route('admin.contact.edit') }}" icon="fas-phone"
+                                        :active="request()->routeIs('admin.contact*')">Kontak</x-layouts.sidebar-two-level-link>
+                                </x-layouts.sidebar-two-level-link-parent>
                             @endif
 
                             <x-layouts.sidebar-two-level-link-parent title="User Management" icon="fas-users"
