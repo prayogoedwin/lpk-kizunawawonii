@@ -31,6 +31,12 @@ class RolePermissionSeeder extends Seeder
             'edit-permissions',
             'download-permissions',
             'delete-permissions',
+            'view-pages',
+            'create-pages',
+            'edit-pages',
+            'delete-pages',
+            'view-menus',
+            'edit-menus',
         ];
 
         foreach ($permissions as $permissionName) {
@@ -49,7 +55,9 @@ class RolePermissionSeeder extends Seeder
             Permission::whereIn('name', [
                 'view-users', 'show-users',
                 'view-roles', 'show-roles',
-                'view-permissions', 'show-permissions'
+                'view-permissions', 'show-permissions',
+                'view-pages', 'edit-pages',
+                'view-menus',
             ])->pluck('id')
         );
 

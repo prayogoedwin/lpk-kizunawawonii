@@ -4,6 +4,8 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Settings;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\TranslateController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -53,5 +55,14 @@ Route::middleware(['auth'])->group(function () {
     Route::put('users/{user}', [UserController::class, 'update'])->name('users.update')->middleware('permission:edit-users');
     Route::delete('users/{user}', [UserController::class, 'destroy'])->name('users.destroy')->middleware('permission:delete-users');
 });
+
+
+    Route::post('admin/translate', TranslateController::class)->name('admin.translate')->middleware('permission:edit-pages');
+    Route::get('admin/pages', [PageController::class, 'index'])->name('admin.pages.index')->middleware('permission:view-pages');
+    Route::get('admin/pages/create', [PageController::class, 'create'])->name('admin.pages.create')->middleware('permission:create-pages');
+    Route::post('admin/pages', [PageController::class, 'store'])->name('admin.pages.store')->middleware('permission:create-pages');
+    Route::get('admin/pages/{page}/edit', [PageController::class, 'edit'])->name('admin.pages.edit')->middleware('permission:edit-pages');
+    Route::put('admin/pages/{page}', [PageController::class, 'update'])->name('admin.pages.update')->middleware('permission:edit-pages');
+    Route::delete('admin/pages/{page}', [PageController::class, 'destroy'])->name('admin.pages.destroy')->middleware('permission:delete-pages');
 
 require __DIR__.'/auth.php';
