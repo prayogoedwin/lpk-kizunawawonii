@@ -8,9 +8,15 @@
                             <x-layouts.sidebar-link href="{{ route('dashboard') }}" icon='fas-house'
                                 :active="request()->routeIs('dashboard*')">Dashboard</x-layouts.sidebar-link>
 
+                            @if(auth()->user()->hasPermission('view-menus'))
+                                <x-layouts.sidebar-link href="{{ route('admin.menus.index') }}" icon="fas-list"
+                                    :active="request()->routeIs('admin.menus*')">Menu</x-layouts.sidebar-link>
+                            @endif
+
                             @if(auth()->user()->hasPermission('view-pages'))
                                 <x-layouts.sidebar-link href="{{ route('admin.pages.index') }}" icon="fas-file"
                                     :active="request()->routeIs('admin.pages*')">Halaman</x-layouts.sidebar-link>
+
                             @endif
 
                             <x-layouts.sidebar-two-level-link-parent title="User Management" icon="fas-users"

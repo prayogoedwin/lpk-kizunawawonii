@@ -6,6 +6,7 @@ use App\Http\Controllers\Settings;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\TranslateController;
+use App\Http\Controllers\Admin\MenuController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -64,5 +65,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('admin/pages/{page}/edit', [PageController::class, 'edit'])->name('admin.pages.edit')->middleware('permission:edit-pages');
     Route::put('admin/pages/{page}', [PageController::class, 'update'])->name('admin.pages.update')->middleware('permission:edit-pages');
     Route::delete('admin/pages/{page}', [PageController::class, 'destroy'])->name('admin.pages.destroy')->middleware('permission:delete-pages');
+
+
+    Route::get('admin/menus', [MenuController::class, 'index'])->name('admin.menus.index')->middleware('permission:view-menus');
+    Route::get('admin/menus/create', [MenuController::class, 'create'])->name('admin.menus.create')->middleware('permission:edit-menus');
+    Route::post('admin/menus', [MenuController::class, 'store'])->name('admin.menus.store')->middleware('permission:edit-menus');
+    Route::get('admin/menus/{menu}/edit', [MenuController::class, 'edit'])->name('admin.menus.edit')->middleware('permission:edit-menus');
+    Route::put('admin/menus/{menu}', [MenuController::class, 'update'])->name('admin.menus.update')->middleware('permission:edit-menus');
+    Route::delete('admin/menus/{menu}', [MenuController::class, 'destroy'])->name('admin.menus.destroy')->middleware('permission:edit-menus');
+    Route::post('admin/menus/{menu}/move/{direction}', [MenuController::class, 'move'])->name('admin.menus.move')->middleware('permission:edit-menus');
 
 require __DIR__.'/auth.php';
