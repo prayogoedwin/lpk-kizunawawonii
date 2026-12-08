@@ -47,7 +47,7 @@ your-domain.com/
 Buat file `.env` di root project (sejajar dengan composer.json):
 
 ```env
-APP_NAME="Laravel Starter Kit"
+APP_NAME="LPK KIZUNAWAWONII"
 APP_ENV=production
 APP_KEY=
 APP_DEBUG=false

@@ -1,24 +1,12 @@
+@props(['title' => null])
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - {{ config('app.name') }}</title>
-    
-    <!-- Dynamic Favicon -->
-    @php
-        $appName = config('app.name', 'App');
-        $initials = collect(explode(' ', $appName))
-            ->map(fn($word) => strtoupper(substr($word, 0, 1)))
-            ->take(3)
-            ->implode('');
-    @endphp
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,
-        %3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E
-            %3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E
-            %3Ctext x='50' y='50' text-anchor='middle' dy='0.35em' font-family='Arial, sans-serif' font-size='45' font-weight='bold' fill='white'%3E{{ $initials }}%3C/text%3E
-        %3C/svg%3E">
+    <title>{{ isset($title) ? $title.' - ' : '' }}{{ config('app.name') }}</title>
+    <link rel="icon" type="image/webp" href="{{ asset('images/logo-kizunawawonii.webp') }}">
     
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -67,6 +55,10 @@
         <!-- Main Content -->
         <main class="flex-1 flex items-center justify-center p-6">
             <div class="w-full max-w-md">
+                <div class="flex justify-center mb-6">
+                    <img src="{{ asset('images/logo-kizunawawonii.webp') }}" alt="{{ config('app.name') }}"
+                        class="h-28 w-auto rounded-lg">
+                </div>
                 {{ $slot }}
             </div>
         </main>

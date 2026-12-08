@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel-Starter-Kit'),
+    'name' => env('APP_NAME', 'LPK KIZUNAWAWONII'),
 
     /*
     |--------------------------------------------------------------------------
