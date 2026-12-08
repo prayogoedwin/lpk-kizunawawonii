@@ -10,18 +10,22 @@ use App\Http\Controllers\Admin\PartnerCampusController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProgramController;
 use App\Http\Controllers\Admin\TranslateController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Settings;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\RecordSiteVisit;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [SiteController::class, 'home'])->name('home');
-Route::view('/maintenance', 'site.maintenance')->name('maintenance');
-Route::view('/coming-soon', 'site.coming-soon')->name('coming-soon');
+Route::middleware(RecordSiteVisit::class)->group(function () {
+    Route::get('/', [SiteController::class, 'home'])->name('home');
+    Route::view('/maintenance', 'site.maintenance')->name('maintenance');
+    Route::view('/coming-soon', 'site.coming-soon')->name('coming-soon');
+});
 
-Route::view('dashboard', 'dashboard')
+Route::get('dashboard', DashboardController::class)
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
@@ -133,5 +137,4 @@ Route::middleware(['auth'])->group(function () {
 
 require __DIR__.'/auth.php';
 
-Route::get('/{page:slug}', [SiteController::class, 'show'])->name('site.page');
-
+Route::get('/{page:slug}', [SiteController::class, 'show'])->middleware(RecordSiteVisit::class)->name('site.page');

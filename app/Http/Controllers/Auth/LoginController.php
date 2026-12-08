@@ -29,7 +29,7 @@ class LoginController extends Controller
         $this->ensureIsNotRateLimited($request);
 
         if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey($request));
+            RateLimiter::hit($this->throttleKey($request), 15 * 60);
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
