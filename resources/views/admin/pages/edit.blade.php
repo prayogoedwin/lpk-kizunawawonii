@@ -93,15 +93,39 @@
                 <button type="button" class="text-sm font-semibold text-blue-600" @click="rows++">Tambah baris</button>
             </div>
             <template x-for="i in rows" :key="i">
-                <div class="grid gap-3 border-t border-gray-200 pt-4 md:grid-cols-2 dark:border-gray-700">
-                    <input type="text" :name="'new_sections['+(i-1)+'][heading_id]'" placeholder="Judul Indonesia"
-                        class="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900">
-                    <input type="text" :name="'new_sections['+(i-1)+'][heading_ja]'" placeholder="Judul Jepang"
-                        class="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900">
-                    <textarea :name="'new_sections['+(i-1)+'][body_id]'" rows="3" placeholder="Isi Indonesia"
-                        class="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></textarea>
-                    <textarea :name="'new_sections['+(i-1)+'][body_ja]'" rows="3" placeholder="Isi Jepang"
-                        class="rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></textarea>
+                <div class="grid gap-4 border-t border-gray-200 pt-4 md:grid-cols-2 dark:border-gray-700">
+                    <label class="block">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Judul bagian (Indonesia)</span>
+                        <input type="text" :id="'new-heading-id-'+i" :name="'new_sections['+(i-1)+'][heading_id]'" placeholder="Judul Indonesia"
+                            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900">
+                    </label>
+                    <div>
+                        <div class="mb-1 flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Judul bagian (Jepang)</span>
+                            <button type="button" data-translate :data-from="'new-heading-id-'+i" :data-to="'new-heading-ja-'+i"
+                                class="rounded border border-blue-200 px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300">
+                                Generate Google Translate
+                            </button>
+                        </div>
+                        <input type="text" :id="'new-heading-ja-'+i" :name="'new_sections['+(i-1)+'][heading_ja]'" placeholder="Judul Jepang"
+                            class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900">
+                    </div>
+                    <label class="block">
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Isi (Indonesia)</span>
+                        <textarea :id="'new-body-id-'+i" :name="'new_sections['+(i-1)+'][body_id]'" rows="3" placeholder="Isi Indonesia"
+                            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></textarea>
+                    </label>
+                    <div>
+                        <div class="mb-1 flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Isi (Jepang)</span>
+                            <button type="button" data-translate :data-from="'new-body-id-'+i" :data-to="'new-body-ja-'+i"
+                                class="rounded border border-blue-200 px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-300">
+                                Generate Google Translate
+                            </button>
+                        </div>
+                        <textarea :id="'new-body-ja-'+i" :name="'new_sections['+(i-1)+'][body_ja]'" rows="3" placeholder="Isi Jepang"
+                            class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-gray-900"></textarea>
+                    </div>
                     <label class="text-sm text-gray-600 md:col-span-2 dark:text-gray-300">
                         Berkas
                         <input type="file" :name="'new_sections['+(i-1)+'][file]'" accept=".pdf,.jpg,.jpeg,.png,.webp" class="mt-1 block w-full text-sm">
