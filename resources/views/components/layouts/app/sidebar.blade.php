@@ -34,6 +34,9 @@
                                     <x-layouts.sidebar-two-level-link href="{{ route('admin.contact.edit') }}" icon="fas-phone"
                                         :active="request()->routeIs('admin.contact*')">Kontak</x-layouts.sidebar-two-level-link>
                                 </x-layouts.sidebar-two-level-link-parent>
+
+                                <x-layouts.sidebar-link href="{{ route('admin.seo.edit') }}" icon="fas-search"
+                                    :active="request()->routeIs('admin.seo*')">Setting SEO</x-layouts.sidebar-link>
                             @endif
 
                             <x-layouts.sidebar-two-level-link-parent title="User Management" icon="fas-users"

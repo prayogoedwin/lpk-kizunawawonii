@@ -13,6 +13,7 @@ use App\Models\Post;
 use App\Models\Program;
 use App\Support\HomepageBlog;
 use App\Support\HomepageSections;
+use App\Support\SeoHead;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -37,6 +38,7 @@ class SiteController extends Controller
         $html = HomepageSections::slides($html, $slides);
         $html = HomepageSections::partners($html, $campuses);
         $html = HomepageSections::contact($html, $contact, $contact?->links ?? collect());
+        $html = SeoHead::apply($html);
 
         return response($html);
     }

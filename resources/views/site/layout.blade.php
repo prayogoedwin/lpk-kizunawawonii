@@ -3,7 +3,24 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', config('app.name'))</title>
+    @php
+        $seo = \App\Models\SeoSetting::cached();
+        $pageHeading = trim($__env->yieldContent('title'));
+        $documentTitle = $pageHeading !== '' ? $pageHeading.' | '.$seo->site_name : $seo->title;
+    @endphp
+    <title>{{ $documentTitle }}</title>
+    <meta name="description" content="{{ $seo->description }}">
+    @if (filled($seo->keywords))
+        <meta name="keywords" content="{{ $seo->keywords }}">
+    @endif
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $seo->site_name }}">
+    <meta property="og:title" content="{{ $documentTitle }}">
+    <meta property="og:description" content="{{ $seo->description }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ $documentTitle }}">
+    <meta name="twitter:description" content="{{ $seo->description }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PartnerCampusController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProgramController;
+use App\Http\Controllers\Admin\SeoSettingController;
 use App\Http\Controllers\Admin\TranslateController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PermissionController;
@@ -94,6 +95,10 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('admin/contact', [ContactSettingController::class, 'edit'])->name('admin.contact.edit')->middleware('permission:view-pages');
     Route::put('admin/contact', [ContactSettingController::class, 'update'])->name('admin.contact.update')->middleware('permission:edit-pages');
+
+    Route::get('admin/seo', [SeoSettingController::class, 'edit'])->name('admin.seo.edit')->middleware('permission:view-pages');
+    Route::put('admin/seo', [SeoSettingController::class, 'update'])->name('admin.seo.update')->middleware('permission:edit-pages');
+    Route::post('admin/seo/cache', [SeoSettingController::class, 'clearCache'])->name('admin.seo.cache.clear')->middleware('permission:edit-pages');
 
     Route::get('admin/programs', [ProgramController::class, 'index'])->name('admin.programs.index')->middleware('permission:view-pages');
     Route::get('admin/programs/create', [ProgramController::class, 'create'])->name('admin.programs.create')->middleware('permission:create-pages');

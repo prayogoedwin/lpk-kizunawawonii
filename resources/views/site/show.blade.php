@@ -1,6 +1,6 @@
 @extends('site.layout')
 
-@section('title', $page->title_id.' | '.config('app.name'))
+@section('title', $page->title_id)
 
 @section('content')
     <section class="hero {{ $page->type === 'custom' ? 'compact' : '' }}">

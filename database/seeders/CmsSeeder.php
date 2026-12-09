@@ -71,6 +71,7 @@ class CmsSeeder extends Seeder
             HeroSlideSeeder::class,
             PartnerCampusSeeder::class,
             ContactSettingSeeder::class,
+            SeoSettingSeeder::class,
         ]);
     }
 
