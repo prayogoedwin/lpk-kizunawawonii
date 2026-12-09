@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\RolesExport;
 use App\Models\Permission;
 use App\Models\Role;
-use Illuminate\Http\JsonResponse;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,28 +16,28 @@ class RoleController extends Controller
 {
     public function index(Request $request)
     {
-        if ($request->ajax()) {
-            $roles = Role::select('roles.*');
-            
+        if ($request->expectsJson()) {
+            $roles = Role::query()->visibleTo($request->user())->select('roles.*');
+
             return DataTables::of($roles)
                 ->addColumn('actions', function ($role) {
                     $actions = '';
-                    
+
                     if (auth()->user()->hasPermission('show-roles')) {
-                        $actions .= '<a href="' . route('roles.show', $role) . '" class="text-green-600 dark:text-green-400 hover:underline mr-3">View</a>';
+                        $actions .= '<a href="'.route('roles.show', $role).'" class="text-green-600 dark:text-green-400 hover:underline mr-3">View</a>';
                     }
-                    
+
                     if (auth()->user()->hasPermission('edit-roles')) {
-                        $actions .= '<a href="' . route('roles.edit', $role) . '" class="text-blue-600 dark:text-blue-400 hover:underline mr-3">Edit</a>';
+                        $actions .= '<a href="'.route('roles.edit', $role).'" class="text-blue-600 dark:text-blue-400 hover:underline mr-3">Edit</a>';
                     }
-                    
+
                     if (auth()->user()->hasPermission('delete-roles')) {
-                        $actions .= '<form action="' . route('roles.destroy', $role) . '" method="POST" class="inline" onsubmit="return confirm(\'Are you sure?\')">
-                            ' . csrf_field() . method_field('DELETE') . '
+                        $actions .= '<form action="'.route('roles.destroy', $role).'" method="POST" class="inline" onsubmit="return confirm(\'Are you sure?\')">
+                            '.csrf_field().method_field('DELETE').'
                             <button type="submit" class="text-red-600 dark:text-red-400 hover:underline">Delete</button>
                         </form>';
                     }
-                    
+
                     return $actions ?: '-';
                 })
                 ->editColumn('created_at', function ($role) {
@@ -52,7 +52,7 @@ class RoleController extends Controller
 
     public function export()
     {
-        return Excel::download(new RolesExport, 'roles-' . date('Y-m-d') . '.xlsx');
+        return Excel::download(new RolesExport, 'roles-'.date('Y-m-d').'.xlsx');
     }
 
     public function create(): View
@@ -65,6 +65,8 @@ class RoleController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        abort_if($request->input('name') === Role::SUPER_ADMIN && ! $request->user()->isSuperAdmin(), 404);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:roles,name'],
             'permissions' => ['nullable', 'array'],
@@ -84,13 +86,24 @@ class RoleController extends Controller
 
     public function show(Role $role): View
     {
-        $role->load('permissions', 'users');
-        
+        abort_if($role->isHiddenFrom(auth()->user()), 404);
+
+        $role->load(['permissions', 'users.roles']);
+
+        if (! auth()->user()->isSuperAdmin()) {
+            $role->setRelation(
+                'users',
+                $role->users->reject(fn (User $user) => $user->isSuperAdmin())->values()
+            );
+        }
+
         return view('roles.show', compact('role'));
     }
 
     public function edit(Role $role): View
     {
+        abort_if($role->isHiddenFrom(auth()->user()), 404);
+
         $permissions = Permission::orderBy('name')->get();
         $groupedPermissions = $this->groupPermissions($permissions);
         $role->load('permissions');
@@ -100,6 +113,9 @@ class RoleController extends Controller
 
     public function update(Request $request, Role $role): RedirectResponse
     {
+        abort_if($role->isHiddenFrom($request->user()), 404);
+        abort_if($request->input('name') === Role::SUPER_ADMIN && ! $request->user()->isSuperAdmin(), 404);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:roles,name,'.$role->id],
             'permissions' => ['nullable', 'array'],
@@ -113,13 +129,13 @@ class RoleController extends Controller
         // Sync permissions - jika tidak ada permissions yang dicentang, akan remove semua
         $permissionsToSync = $validated['permissions'] ?? [];
         $role->permissions()->sync($permissionsToSync);
-        
+
         // Log untuk debugging
         \Log::info('Role updated', [
             'role_id' => $role->id,
             'role_name' => $role->name,
             'permissions_synced' => $permissionsToSync,
-            'permissions_count' => count($permissionsToSync)
+            'permissions_count' => count($permissionsToSync),
         ]);
 
         return to_route('roles.index')->with('status', 'Role updated successfully.');
@@ -127,6 +143,8 @@ class RoleController extends Controller
 
     public function destroy(Role $role): RedirectResponse
     {
+        abort_if($role->isHiddenFrom(auth()->user()), 404);
+
         $role->delete();
 
         return to_route('roles.index')->with('status', 'Role deleted successfully.');
@@ -135,10 +153,10 @@ class RoleController extends Controller
     private function groupPermissions($permissions): array
     {
         $grouped = [];
-        
+
         foreach ($permissions as $permission) {
             $parts = explode('-', $permission->name);
-            
+
             if (count($parts) >= 2) {
                 $action = $parts[0];
                 $resource = implode('-', array_slice($parts, 1));
@@ -146,33 +164,34 @@ class RoleController extends Controller
                 $action = 'other';
                 $resource = $permission->name;
             }
-            
-            if (!isset($grouped[$resource])) {
+
+            if (! isset($grouped[$resource])) {
                 $grouped[$resource] = [
                     'name' => ucfirst(str_replace('-', ' ', $resource)),
-                    'permissions' => []
+                    'permissions' => [],
                 ];
             }
-            
+
             $grouped[$resource]['permissions'][] = [
                 'id' => $permission->id,
                 'name' => $permission->name,
                 'action' => $action,
-                'label' => ucfirst($action)
+                'label' => ucfirst($action),
             ];
         }
-        
+
         ksort($grouped);
-        
+
         foreach ($grouped as &$group) {
-            usort($group['permissions'], function($a, $b) {
+            usort($group['permissions'], function ($a, $b) {
                 $order = ['view' => 1, 'show' => 2, 'create' => 3, 'edit' => 4, 'download' => 5, 'delete' => 6];
                 $orderA = $order[$a['action']] ?? 99;
                 $orderB = $order[$b['action']] ?? 99;
+
                 return $orderA <=> $orderB;
             });
         }
-        
+
         return $grouped;
     }
 }

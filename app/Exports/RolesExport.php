@@ -11,7 +11,7 @@ class RolesExport implements FromCollection, WithHeadings, WithMapping
 {
     public function collection()
     {
-        return Role::withCount('users', 'permissions')->get();
+        return Role::withCount('users', 'permissions')->visibleTo(auth()->user())->get();
     }
 
     public function headings(): array

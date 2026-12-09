@@ -43,7 +43,7 @@ class RolePermissionSeeder extends Seeder
             Permission::firstOrCreate(['name' => $permissionName]);
         }
 
-        $superAdminRole = Role::firstOrCreate(['name' => 'super-admin']);
+        $superAdminRole = Role::firstOrCreate(['name' => Role::SUPER_ADMIN]);
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
         $editorRole = Role::firstOrCreate(['name' => 'editor']);
         $userRole = Role::firstOrCreate(['name' => 'user']);
