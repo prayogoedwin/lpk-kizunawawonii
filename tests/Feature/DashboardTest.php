@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Post;
 use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -46,5 +47,17 @@ class DashboardTest extends TestCase
             ->assertSee('Update blog')
             ->assertViewHas('postCount', 1)
             ->assertViewHas('visitorCount', 1);
+    }
+
+    public function test_dashboard_tidak_menghitung_super_admin(): void
+    {
+        $this->seed(RolePermissionSeeder::class);
+
+        $admin = User::query()->where('email', 'admin@example.com')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('userCount', 3);
     }
 }
